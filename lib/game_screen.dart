@@ -1,12 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:game_4096/game_state.dart';
 import 'package:game_4096/tile.dart';
 
-
 const _bgColor = Color(0xFFFAF8F0);
 const _boardBg = Color(0xFFBBADA0);
 const _cellEmpty = Color(0xFFCDC1B4);
+
 Color tileColor(int value) {
   return switch (value) {
     2 => const Color(0xFFEEE4DA),
@@ -24,16 +25,13 @@ Color tileColor(int value) {
   };
 }
 
-Color tileFontColor(int value) =>
-    value <= 4 ? const Color(0xFF776E65) : Colors.white;
+Color tileFontColor(int value) => value <= 4 ? const Color(0xFF776E65) : Colors.white;
 
 double tileFontSize(int value) {
   if (value < 100) return 40;
   if (value < 1000) return 32;
   return 24;
 }
-
-
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -42,8 +40,7 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen>
-    with TickerProviderStateMixin {
+class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late GameState _game;
   late AnimationController _shakeCtrl;
   late Animation<double> _shakeAnim;
@@ -56,10 +53,7 @@ class _GameScreenState extends State<GameScreen>
     super.initState();
     _game = GameState.newGame();
 
-    _shakeCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
+    _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
     _shakeAnim = TweenSequence([
       TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0), weight: 1),
       TweenSequenceItem(tween: Tween(begin: -8.0, end: 8.0), weight: 2),
@@ -173,19 +167,11 @@ class _GameScreenState extends State<GameScreen>
               GestureDetector(
                 onTap: _newGame,
                 child: Container(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF8F7A66),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(color: const Color(0xFF8F7A66), borderRadius: BorderRadius.circular(6)),
                   child: const Text(
                     'New Game',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                 ),
               ),
@@ -208,10 +194,7 @@ class _GameScreenState extends State<GameScreen>
       },
       child: AnimatedBuilder(
         animation: _shakeAnim,
-        builder: (context, child) => Transform.translate(
-          offset: Offset(_shakeAnim.value, 0),
-          child: child,
-        ),
+        builder: (context, child) => Transform.translate(offset: Offset(_shakeAnim.value, 0), child: child),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -226,11 +209,10 @@ class _GameScreenState extends State<GameScreen>
 
   Widget _buildHint() {
     return Text(
-      'Swipe or use arrow keys to move tiles',
-      style: TextStyle(
-        fontSize: 13,
-        color: const Color(0xFF776E65).withValues(alpha: 0.6),
-      ),
+      (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android)
+          ? 'Swipe to move tiles'
+          : 'Use arrow keys to move tiles',
+      style: TextStyle(fontSize: 13, color: const Color(0xFF776E65).withValues(alpha: 0.6)),
     );
   }
 }
@@ -238,14 +220,14 @@ class _GameScreenState extends State<GameScreen>
 class _ScoreBox extends StatefulWidget {
   final String label;
   final int value;
+
   const _ScoreBox({required this.label, required this.value});
 
   @override
   State<_ScoreBox> createState() => _ScoreBoxState();
 }
 
-class _ScoreBoxState extends State<_ScoreBox>
-    with SingleTickerProviderStateMixin {
+class _ScoreBoxState extends State<_ScoreBox> with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _scaleAnim;
   int _lastValue = 0;
@@ -254,8 +236,7 @@ class _ScoreBoxState extends State<_ScoreBox>
   void initState() {
     super.initState();
     _lastValue = widget.value;
-    _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 200));
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 200));
     _scaleAnim = TweenSequence([
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.15), weight: 1),
       TweenSequenceItem(tween: Tween(begin: 1.15, end: 1.0), weight: 1),
@@ -283,24 +264,16 @@ class _ScoreBoxState extends State<_ScoreBox>
       scale: _scaleAnim,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: _boardBg,
-          borderRadius: BorderRadius.circular(6),
-        ),
+        decoration: BoxDecoration(color: _boardBg, borderRadius: BorderRadius.circular(6)),
         child: Column(
           children: [
-            Text(widget.label,
-                style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFEEE4DA))),
+            Text(
+              widget.label,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFEEE4DA)),
+            ),
             Text(
               '${widget.value}',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white),
             ),
           ],
         ),
@@ -313,6 +286,7 @@ class _ScoreBoxState extends State<_ScoreBox>
 
 class _Board extends StatelessWidget {
   final GameState game;
+
   const _Board({required this.game});
 
   @override
@@ -327,10 +301,7 @@ class _Board extends StatelessWidget {
       width: boardSize,
       height: boardSize,
       padding: const EdgeInsets.all(padding),
-      decoration: BoxDecoration(
-        color: _boardBg,
-        borderRadius: BorderRadius.circular(8),
-      ),
+      decoration: BoxDecoration(color: _boardBg, borderRadius: BorderRadius.circular(8)),
       child: Stack(
         children: [
           // Empty cells
@@ -342,10 +313,7 @@ class _Board extends StatelessWidget {
                 child: Container(
                   width: cellSize,
                   height: cellSize,
-                  decoration: BoxDecoration(
-                    color: _cellEmpty,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
+                  decoration: BoxDecoration(color: _cellEmpty, borderRadius: BorderRadius.circular(6)),
                 ),
               ),
           // Tiles
@@ -355,11 +323,7 @@ class _Board extends StatelessWidget {
                 Positioned(
                   left: c * (cellSize + gap),
                   top: r * (cellSize + gap),
-                  child: _AnimatedTile(
-                    key: ValueKey(game.board[r][c]!.id),
-                    tile: game.board[r][c]!,
-                    size: cellSize,
-                  ),
+                  child: _AnimatedTile(key: ValueKey(game.board[r][c]!.id), tile: game.board[r][c]!, size: cellSize),
                 ),
         ],
       ),
@@ -372,25 +336,23 @@ class _Board extends StatelessWidget {
 class _AnimatedTile extends StatefulWidget {
   final Tile tile;
   final double size;
+
   const _AnimatedTile({super.key, required this.tile, required this.size});
 
   @override
   State<_AnimatedTile> createState() => _AnimatedTileState();
 }
 
-class _AnimatedTileState extends State<_AnimatedTile>
-    with SingleTickerProviderStateMixin {
+class _AnimatedTileState extends State<_AnimatedTile> with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _scaleAnim;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 180));
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 180));
     if (widget.tile.isNew) {
-      _scaleAnim = Tween(begin: 0.0, end: 1.0)
-          .animate(CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut));
+      _scaleAnim = Tween(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut));
     } else if (widget.tile.isMerged) {
       _scaleAnim = TweenSequence([
         TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.2), weight: 1),
@@ -420,13 +382,7 @@ class _AnimatedTileState extends State<_AnimatedTile>
           color: tileColor(v),
           borderRadius: BorderRadius.circular(6),
           boxShadow: v >= 128
-              ? [
-            BoxShadow(
-              color: tileColor(v).withValues(alpha: 0.4),
-              blurRadius: 8,
-              spreadRadius: 1,
-            )
-          ]
+              ? [BoxShadow(color: tileColor(v).withValues(alpha: 0.4), blurRadius: 8, spreadRadius: 1)]
               : null,
         ),
         child: Center(
@@ -450,6 +406,7 @@ class _AnimatedTileState extends State<_AnimatedTile>
 class _Overlay extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
+
   const _Overlay({required this.message, required this.onRetry});
 
   @override
@@ -464,29 +421,17 @@ class _Overlay extends StatelessWidget {
         children: [
           Text(
             message,
-            style: const TextStyle(
-              fontSize: 40,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF776E65),
-            ),
+            style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: Color(0xFF776E65)),
           ),
           const SizedBox(height: 20),
           GestureDetector(
             onTap: onRetry,
             child: Container(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF8F7A66),
-                borderRadius: BorderRadius.circular(8),
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+              decoration: BoxDecoration(color: const Color(0xFF8F7A66), borderRadius: BorderRadius.circular(8)),
               child: const Text(
                 'Try Again',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
               ),
             ),
           ),

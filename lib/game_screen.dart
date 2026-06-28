@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:game_4096/game_state.dart';
 import 'package:game_4096/tile.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _bgColor = Color(0xFFFAF8F0);
 const _boardBg = Color(0xFFBBADA0);
@@ -45,13 +46,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late AnimationController _shakeCtrl;
   late Animation<double> _shakeAnim;
   int _bestScore = 0;
-
+  final SharedPreferencesAsync _asyncPrefs = SharedPreferencesAsync();
   final _focusNode = FocusNode();
 
   @override
   void initState() {
     super.initState();
     _game = GameState.newGame();
+    _asyncPrefs.getInt('best_score').then((value) {
+      setState(() {
+        _bestScore = value ?? 0;
+      });
+    });
 
     _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
     _shakeAnim = TweenSequence([
@@ -79,7 +85,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     setState(() {
       final moved = _game.move(dir);
       if (!moved) _shakeCtrl.forward(from: 0);
-      if (_game.bestScore > _bestScore) _bestScore = _game.bestScore;
+      if (_game.bestScore > _bestScore) {
+        _bestScore = _game.bestScore;
+        _asyncPrefs.setInt('best_score', _bestScore);
+      }
     });
   }
 

@@ -1,0 +1,32 @@
+display_name: 4096
+package_name: 4096
+maintainer:
+  name: Rick Poleshuck
+  email: lijy91@foxmail.com
+priority: optional
+section: x11
+installed_size: 6604
+essential: false
+icon: assets/icon/4096.png
+
+postinstall_scripts:
+  - echo "Installed my awesome app"
+postuninstall_scripts:
+  - echo "Surprised Pickachu face"
+
+keywords:
+  - Hello
+  - World
+  - Test
+  - Application
+
+generic_name: 4096
+
+categories:
+  - Games
+
+startup_notify: true
+# You can also specify [metainfo](https://freedesktop.org/software/appstream/docs/chap-Quickstart.html) file
+# which contains metadata of the app.
+# metainfo: linux/packaging/myappid.appdata.xml
+

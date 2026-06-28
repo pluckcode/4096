@@ -1,0 +1,13 @@
+output: dist/
+releases:
+  - name: release
+    jobs:
+      - name: linux-deb
+        package:
+          name: linux-deb
+          target: deb
+          app_id: com.pluck.4096
+          base_name: 4096
+          display_name: "4096"
+          description: "A 4096 puzzle game"
+          version: "1.0.0"

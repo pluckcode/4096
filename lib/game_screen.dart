@@ -69,6 +69,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       onResume: () {
         _loadPreviousGame();
       },
+      onDetach: () {
+        _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
+      },
       onPause: () {
         _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
       },

@@ -9,14 +9,14 @@ class GameState {
   int score;
   int bestScore;
   bool gameOver;
-  bool won;
+  bool gameWon;
 
   GameState({
     required this.board,
     this.score = 0,
     this.bestScore = 0,
     this.gameOver = false,
-    this.won = false,
+    this.gameWon = false,
   });
 
   factory GameState.newGame({int bestScore = 0}) {
@@ -135,7 +135,7 @@ class GameState {
     for (int r = 0; r < size; r++) {
       for (int c = 0; c < size; c++) {
         if (board[r][c]?.value == 2048) {
-          won = true;
+          gameWon = true;
           return;
         }
       }
@@ -151,5 +151,49 @@ class GameState {
       }
     }
     gameOver = true;
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'board': board
+          .map((row) => row
+              .map((tile) => tile == null
+                  ? null
+                  : {
+                      'value': tile.value,
+                      'isNew': tile.isNew,
+                      'isMerged': tile.isMerged,
+                    })
+              .toList())
+          .toList(),
+      'score': score,
+      'bestScore': bestScore,
+      'gameOver': gameOver,
+      'won': gameWon,
+    };
+  }
+
+  factory GameState.fromJson(Map<String, dynamic> json) {
+    final rawBoard = json['board'] as List;
+    final board = rawBoard.map<List<Tile?>>((row) {
+      final rawRow = row as List;
+      return rawRow.map<Tile?>((cell) {
+        if (cell == null) return null;
+        final map = cell as Map<String, dynamic>;
+        return Tile(
+          map['value'] as int,
+          isNew: map['isNew'] as bool? ?? false,
+          isMerged: map['isMerged'] as bool? ?? false,
+        );
+      }).toList();
+    }).toList();
+
+    return GameState(
+      board: board,
+      score: json['score'] as int? ?? 0,
+      bestScore: json['bestScore'] as int? ?? 0,
+      gameOver: json['gameOver'] as bool? ?? false,
+      gameWon: json['won'] as bool? ?? false,
+    );
   }
 }

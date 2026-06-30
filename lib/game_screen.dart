@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,7 +23,8 @@ Color tileColor(int value) {
     256 => const Color(0xFFEDCC61),
     512 => const Color(0xFFEDC850),
     1024 => const Color(0xFFEDC53F),
-    2048 => const Color(0xFFEDC22E),
+    2048 => const Color(0xFF60c22e),
+    4096 => const Color(0xFF00FF2e),
     _ => const Color(0xFF3C3A32),
   };
 }
@@ -45,6 +48,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late GameState _game;
   late AnimationController _shakeCtrl;
   late Animation<double> _shakeAnim;
+  late final AppLifecycleListener _lifecycleListener;
   int _bestScore = 0;
   final SharedPreferencesAsync _asyncPrefs = SharedPreferencesAsync();
   final _focusNode = FocusNode();
@@ -58,7 +62,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _bestScore = value ?? 0;
       });
     });
-
+    _lifecycleListener = AppLifecycleListener(
+      onRestart: () {
+        _loadPreviousGame();
+      },
+      onResume: () {
+        _loadPreviousGame();
+      },
+      onPause: () {
+        _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
+      },
+    );
     _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
     _shakeAnim = TweenSequence([
       TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0), weight: 1),
@@ -72,6 +86,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   void dispose() {
     _shakeCtrl.dispose();
     _focusNode.dispose();
+    _lifecycleListener.dispose();
     super.dispose();
   }
 
@@ -89,6 +104,17 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _bestScore = _game.bestScore;
         _asyncPrefs.setInt('best_score', _bestScore);
       }
+    });
+  }
+
+  void _loadPreviousGame() async {
+    _asyncPrefs.getString('game').then((gameJson) {
+      if (gameJson != null) {
+        setState(() {
+          _game = GameState.fromJson(jsonDecode(gameJson));
+        });
+      }
+      ;
     });
   }
 
@@ -209,7 +235,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           children: [
             _Board(game: _game),
             if (_game.gameOver) _Overlay(message: 'Game Over!', onRetry: _newGame),
-            if (_game.won) _Overlay(message: 'You Win! 🎉', onRetry: _newGame),
+            if (_game.gameWon) _Overlay(message: 'You Win! 🎉', onRetry: _newGame),
           ],
         ),
       ),
@@ -421,6 +447,7 @@ class _Overlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: new EdgeInsets.all(10.0),
       decoration: BoxDecoration(
         color: const Color(0xFFFAF8F0).withValues(alpha: 0.88),
         borderRadius: BorderRadius.circular(8),

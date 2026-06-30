@@ -56,12 +56,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _game = GameState.newGame();
-    _asyncPrefs.getInt('best_score').then((value) {
-      setState(() {
-        _bestScore = value ?? 0;
-      });
-    });
+    _loadPreviousGame();
     _lifecycleListener = AppLifecycleListener(
       onRestart: () {
         _loadPreviousGame();
@@ -111,13 +106,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   void _loadPreviousGame() async {
-    _asyncPrefs.getString('game').then((gameJson) {
-      if (gameJson != null) {
-        setState(() {
-          _game = GameState.fromJson(jsonDecode(gameJson));
-        });
-      }
-      ;
+    int bestScore = await _asyncPrefs.getInt('best_score') ?? 0;
+    setState(() {
+      _bestScore = bestScore;
+    });
+    String? gameJson = await _asyncPrefs.getString('game');
+    setState(() {
+      _game = gameJson != null ? GameState.fromJson(jsonDecode(gameJson)) : GameState.newGame();
     });
   }
 

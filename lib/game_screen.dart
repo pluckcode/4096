@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_window_close/flutter_window_close.dart';
 import 'package:game_4096/game_state.dart';
 import 'package:game_4096/tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,10 +68,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       onDetach: () {
         _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
       },
+      onHide: () {
+        _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
+      },
       onPause: () {
         _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
       },
     );
+    FlutterWindowClose.setWindowShouldCloseHandler(() async {
+      // required for linux
+      _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
+      return true;
+    });
     _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
     _shakeAnim = TweenSequence([
       TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0), weight: 1),

@@ -134,7 +134,7 @@ class GameState {
     // Check win
     for (int r = 0; r < size; r++) {
       for (int c = 0; c < size; c++) {
-        if (board[r][c]?.value == 2048) {
+        if (board[r][c]?.value == 4096) {
           gameWon = true;
           return;
         }

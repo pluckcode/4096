@@ -51,6 +51,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late Animation<double> _shakeAnim;
   late final AppLifecycleListener _lifecycleListener;
   int _bestScore = 0;
+  bool _loaded = false;
   Offset _swipeDelta = Offset.zero;
   final SharedPreferencesAsync _asyncPrefs = SharedPreferencesAsync();
   final _focusNode = FocusNode();
@@ -67,18 +68,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _loadPreviousGame();
       },
       onDetach: () {
-        _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
+        _saveGame();
       },
       onHide: () {
-        _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
+        _saveGame();
       },
       onPause: () {
-        _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
+        _saveGame();
       },
     );
     FlutterWindowClose.setWindowShouldCloseHandler(() async {
       // required for linux
-      _asyncPrefs.setString('game', jsonEncode(_game.toJson())); // Persist game
+      _saveGame();
       return true;
     });
     _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
@@ -104,7 +105,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     });
   }
 
+  void _saveGame() {
+    if (!_loaded) return; // nothing loaded yet; don't overwrite the saved game
+    _asyncPrefs.setString('game', jsonEncode(_game.toJson()));
+  }
+
   void _handleMove(String dir) {
+    if (!_loaded) return;
     setState(() {
       final moved = _game.move(dir);
       if (!moved) _shakeCtrl.forward(from: 0);
@@ -117,12 +124,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   void _loadPreviousGame() async {
     int bestScore = await _asyncPrefs.getInt('best_score') ?? 0;
+    if (!mounted) return;
     setState(() {
       _bestScore = bestScore;
     });
     String? gameJson = await _asyncPrefs.getString('game');
+    if (!mounted) return;
     setState(() {
       _game = gameJson != null ? GameState.fromJson(jsonDecode(gameJson)) : GameState.newGame();
+      _loaded = true;
     });
   }
 
@@ -142,6 +152,21 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    if (!_loaded) {
+      return const Scaffold(
+        backgroundColor: _bgColor,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(color: _boardBg),
+              SizedBox(height: 16),
+              Text('Loading…', style: TextStyle(fontSize: 16, color: Color(0xFF776E65))),
+            ],
+          ),
+        ),
+      );
+    }
     return KeyboardListener(
       focusNode: _focusNode,
       autofocus: true,

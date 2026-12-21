@@ -51,6 +51,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late Animation<double> _shakeAnim;
   late final AppLifecycleListener _lifecycleListener;
   int _bestScore = 0;
+  Offset _swipeDelta = Offset.zero;
   final SharedPreferencesAsync _asyncPrefs = SharedPreferencesAsync();
   final _focusNode = FocusNode();
 
@@ -225,15 +226,25 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildBoardArea() {
+    // Decide direction from the total displacement of the swipe, not the
+    // release velocity: fingers often drift back slightly as they lift,
+    // which can flip the velocity's sign and move the wrong way.
     return GestureDetector(
-      onVerticalDragEnd: (d) {
-        if ((d.primaryVelocity ?? 0) < -50) _handleMove('up');
-        if ((d.primaryVelocity ?? 0) > 50) _handleMove('down');
+      behavior: HitTestBehavior.opaque,
+      onPanStart: (_) => _swipeDelta = Offset.zero,
+      onPanUpdate: (d) => _swipeDelta += d.delta,
+      onPanEnd: (_) {
+        final delta = _swipeDelta;
+        _swipeDelta = Offset.zero;
+        const minDistance = 20.0;
+        if (delta.distance < minDistance) return;
+        if (delta.dx.abs() > delta.dy.abs()) {
+          _handleMove(delta.dx > 0 ? 'right' : 'left');
+        } else {
+          _handleMove(delta.dy > 0 ? 'down' : 'up');
+        }
       },
-      onHorizontalDragEnd: (d) {
-        if ((d.primaryVelocity ?? 0) < -50) _handleMove('left');
-        if ((d.primaryVelocity ?? 0) > 50) _handleMove('right');
-      },
+      onPanCancel: () => _swipeDelta = Offset.zero,
       child: AnimatedBuilder(
         animation: _shakeAnim,
         builder: (context, child) => Transform.translate(offset: Offset(_shakeAnim.value, 0), child: child),
@@ -467,14 +478,30 @@ class _Overlay extends StatelessWidget {
             style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: Color(0xFF776E65)),
           ),
           const SizedBox(height: 20),
-          GestureDetector(
-            onTap: onRetry,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-              decoration: BoxDecoration(color: const Color(0xFF8F7A66), borderRadius: BorderRadius.circular(8)),
-              child: const Text(
-                'Try Again',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+          FocusScope(
+            autofocus: true,
+            child: FocusableActionDetector(
+              autofocus: true,
+              mouseCursor: SystemMouseCursors.click,
+              shortcuts: {
+                SingleActivator(LogicalKeyboardKey.enter): const ActivateIntent(),
+                SingleActivator(LogicalKeyboardKey.space): const ActivateIntent(),
+              },
+              actions: {
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (intent) => onRetry(),
+                ),
+              },
+              child: GestureDetector(
+                onTap: onRetry,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+                  decoration: BoxDecoration(color: const Color(0xFF8F7A66), borderRadius: BorderRadius.circular(8)),
+                  child: const Text(
+                    'Try Again',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                  ),
+                ),
               ),
             ),
           ),

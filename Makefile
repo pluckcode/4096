@@ -36,6 +36,7 @@ $(APPIMAGE): linux $(APPIMAGETOOL)
 	  'HERE="$$(dirname "$$(readlink -f "$$0")")"' \
 	  'exec "$$HERE/$(APP)" "$$@"' > $(APPDIR)/AppRun
 	chmod +x $(APPDIR)/AppRun
+	chmod -R a+rX $(APPDIR)
 	mkdir -p dist
 	ARCH=x86_64 $(APPIMAGETOOL) --no-appstream $(APPDIR) $@
 	@echo "Built: $@"
